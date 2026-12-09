@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import useKoleksi from '../hooks/useKoleksi.js'
 import './Tambah.css'
 
-const AWAL = { judul: '', kategori: 'Kardio', tanggal : '', durasi: '', kalori :'' }
+const AWAL = { judul: '', kategori: 'Kardio', tanggal: '', durasi: '', kalori: '' }
 
 export default function Tambah() {
   const { tambah } = useKoleksi()
@@ -13,21 +13,38 @@ export default function Tambah() {
 
   const ubah = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
-  const simpan = (e) => {
+  const simpan = async (e) => {
     e.preventDefault()
+    setGalat('')
     if (form.judul.trim().length < 3) {
       setGalat('Judul wajib diisi, minimal 3 karakter.')
       return
     }
-    tambah({ ...form, judul: form.judul.trim() })
-    navigate('/koleksi')
+    if (!form.tanggal) {
+      setGalat('Tanggal wajib diisi.')
+      return
+    }
+    if (!form.durasi || Number(form.durasi) <= 0) {
+      setGalat('Durasi wajib diisi lebih dari 0 menit.')
+      return
+    }
+    try {
+      await tambah({
+        ...form,
+        judul: form.judul.trim(),
+        kalori: form.kalori === '' ? 0 : Number(form.kalori),
+      })
+      navigate('/koleksi')
+    } catch (err) {
+      setGalat(err.message)
+    }
   }
 
   return (
     <form className="formulir" onSubmit={simpan} noValidate>
       <h1>Tambah Jurnal latihan Olahraga</h1>
 
-     <label htmlFor="judul">Judul</label>
+      <label htmlFor="judul">Judul</label>
       <input id="judul" name="judul" value={form.judul} onChange={ubah} />
       {galat && <p role="alert">{galat}</p>}
 
@@ -42,7 +59,7 @@ export default function Tambah() {
       <label htmlFor="tanggal">Tanggal</label>
       <input id="tanggal" name="tanggal" type="date" value={form.tanggal} onChange={ubah} />
 
-      <label htmlFor="durasi">Durasi</label>
+      <label htmlFor="durasi">Durasi (menit)</label>
       <input id="durasi" name="durasi" type="number" value={form.durasi} onChange={ubah} />
 
       <label htmlFor="kalori">Kalori Terbakar</label>

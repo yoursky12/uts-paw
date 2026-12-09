@@ -17,9 +17,9 @@ export default function Detail() {
     )
   }
 
-  const konfirmasiHapus = () => {
+  const konfirmasiHapus = async () => {
     if (window.confirm(`Hapus "${item.judul}"?`)) {
-      hapus(item.id)
+      await hapus(item.id)
       navigate('/koleksi')
     }
   }
@@ -33,9 +33,9 @@ export default function Detail() {
         <dt>Tanggal</dt>
         <dd>{item.tanggal}</dd>
         <dt>Durasi</dt>
-        <dd>{item.durasi}</dd>
+        <dd>{item.durasi} menit</dd>
         <dt>Kalori</dt>
-        <dd>{item.kalori}</dd>
+        <dd>{item.kalori} Kalori Terbakar</dd>
       </dl>
       <div className="aksi">
         <button type="button" onClick={konfirmasiHapus}>
